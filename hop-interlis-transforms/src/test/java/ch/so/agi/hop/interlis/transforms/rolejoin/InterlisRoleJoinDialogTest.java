@@ -73,6 +73,8 @@ class InterlisRoleJoinDialogTest {
 
       shell.setSize(shell.getMinimumSize());
       shell.layout(true, true);
+      assertCenteredRow(field(shell, "Main class"), button(shell, "Reload"));
+      assertCenteredRow(field(shell, "Transform name"), button(shell, "Options…"));
       int previewHeight = preview.getSize().y;
       assertThat(shell.getMinimumSize().x).isEqualTo(860);
       assertThat(shell.getMinimumSize().y).isEqualTo(600);
@@ -274,9 +276,25 @@ class InterlisRoleJoinDialogTest {
         .filter(candidate -> candidate.getText().equals(label)).findFirst().orElseThrow();
     var siblings = Arrays.asList(widget.getParent().getChildren());
     if (label.equals("Main class")) {
-      return siblings.stream().filter(ComboVar.class::isInstance).findFirst().orElseThrow();
+      return controls(widget.getParent()).filter(ComboVar.class::isInstance).findFirst().orElseThrow();
+    }
+    if (label.equals("Transform name")) {
+      return controls(widget.getParent()).filter(Text.class::isInstance).findFirst().orElseThrow();
     }
     return siblings.get(siblings.indexOf(widget) + 1);
+  }
+
+  private static void assertCenteredRow(Control field, Button button) {
+    var row = field.getParent().getParent();
+    var label = Arrays.stream(row.getChildren()).filter(Label.class::isInstance)
+        .findFirst().orElseThrow();
+    for (Control control : new Control[] {label, field, button}) {
+      var bounds = row.getDisplay().map(control.getParent(), row, control.getBounds());
+      assertThat(Math.abs(2 * bounds.y + bounds.height - row.getSize().y))
+          .as("vertical centre of %s", control).isLessThanOrEqualTo(2);
+      assertThat(bounds.y).isNotNegative();
+      assertThat(bounds.y + bounds.height).isLessThanOrEqualTo(row.getSize().y);
+    }
   }
 
   private static Button button(Composite parent, String label) {

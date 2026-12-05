@@ -100,31 +100,17 @@ public class InterlisStructureCollectDialog extends BaseTransformDialog {
     int margin = PropsUi.getMargin();
 
     // Transform name
-    wlTransformName = new Label(shell, SWT.RIGHT);
+    Composite nameRow = InterlisDialogUiSupport.createHeaderRow(shell, margin);
+    wlTransformName = new Label(nameRow, SWT.RIGHT);
     wlTransformName.setText("Transform name");
     PropsUi.setLook(wlTransformName);
-    fdlTransformName = new FormData();
-    fdlTransformName.left = new FormAttachment(0, 0);
-    fdlTransformName.right = new FormAttachment(props.getMiddlePct(), -margin);
-    fdlTransformName.top = new FormAttachment(0, margin);
-    wlTransformName.setLayoutData(fdlTransformName);
-
-    wTransformName = new Text(shell, SWT.SINGLE | SWT.LEFT | SWT.BORDER);
+    Composite nameEditor =
+        InterlisDialogUiSupport.createRowEditor(
+            nameRow, wlTransformName, props.getMiddlePct(), margin, 2);
+    wTransformName = new Text(nameEditor, SWT.SINGLE | SWT.LEFT | SWT.BORDER);
     wTransformName.setText(transformName);
-    PropsUi.setLook(wTransformName);
-    fdTransformName = new FormData();
-    fdTransformName.left = new FormAttachment(props.getMiddlePct(), 0);
-    fdTransformName.right = new FormAttachment(100, 0);
-    fdTransformName.top = new FormAttachment(0, margin);
-    wTransformName.setLayoutData(fdTransformName);
-    Button advanced = new Button(shell, SWT.PUSH);
-    advanced.setText("Options…");
-    PropsUi.setLook(advanced);
-    FormData fdAdvanced = new FormData();
-    fdAdvanced.right = new FormAttachment(100, 0);
-    fdAdvanced.top = new FormAttachment(0, margin);
-    advanced.setLayoutData(fdAdvanced);
-    fdTransformName.right = new FormAttachment(advanced, -margin);
+    InterlisDialogUiSupport.fillRowEditor(wTransformName);
+    Button advanced = InterlisDialogUiSupport.addRowButton(nameEditor, "Options…");
     advanced.addListener(
         SWT.Selection,
         e -> {
@@ -171,7 +157,7 @@ public class InterlisStructureCollectDialog extends BaseTransformDialog {
         });
 
     // Streams
-    wParentInputTransform = addComboRow("Parent input transform", wTransformName, 0);
+    wParentInputTransform = addComboRow("Parent input transform", nameRow, 0);
     wChildInputTransform = addComboRow("Child input transform", wParentInputTransform, margin);
     wParentKeyField = addTextRow("Parent key field", wChildInputTransform, margin);
     wChildParentKeyField = addTextRow("Child parent key field", wParentKeyField, 0);
@@ -185,10 +171,11 @@ public class InterlisStructureCollectDialog extends BaseTransformDialog {
         InterlisDialogUiSupport.createStatusArea(
             shell, wModelDirectories, props.getMiddlePct(), margin);
     Composite classRow = InterlisDialogUiSupport.createRow(shell, wStatus.control(), margin);
-    Button wReload = new Button(classRow, SWT.PUSH);
-    wClassName = new ComboVar(variables, classRow, SWT.SINGLE | SWT.LEFT | SWT.BORDER);
-    InterlisDialogUiSupport.buildRowControlWithButton(
-        classRow, "Class", wClassName, wReload, "Reload", props.getMiddlePct(), margin);
+    Composite classEditor =
+        InterlisDialogUiSupport.createRowEditor(classRow, "Class", props.getMiddlePct(), margin);
+    wClassName = new ComboVar(variables, classEditor, SWT.SINGLE | SWT.LEFT | SWT.BORDER);
+    InterlisDialogUiSupport.fillRowEditor(wClassName);
+    Button wReload = InterlisDialogUiSupport.addRowButton(classEditor, "Reload");
 
     wStructurePath = addComboRow("Structure", classRow, margin);
     wSourceObjectField = addTextRow("Source object field", wStructurePath, margin);

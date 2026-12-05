@@ -100,10 +100,11 @@ public class InterlisRowToObjectDialog extends BaseTransformDialog {
         InterlisDialogUiSupport.createStatusArea(
             shell, wModelDirectories, props.getMiddlePct(), margin);
     Composite classRow = InterlisDialogUiSupport.createRow(shell, wStatus.control(), margin);
-    Button wReload = new Button(classRow, SWT.PUSH);
-    wClassName = new ComboVar(variables, classRow, SWT.SINGLE | SWT.LEFT | SWT.BORDER);
-    InterlisDialogUiSupport.buildRowControlWithButton(
-        classRow, "Class", wClassName, wReload, "Reload", props.getMiddlePct(), margin);
+    Composite classEditor =
+        InterlisDialogUiSupport.createRowEditor(classRow, "Class", props.getMiddlePct(), margin);
+    wClassName = new ComboVar(variables, classEditor, SWT.SINGLE | SWT.LEFT | SWT.BORDER);
+    InterlisDialogUiSupport.fillRowEditor(wClassName);
+    Button wReload = InterlisDialogUiSupport.addRowButton(classEditor, "Reload");
 
     wBasketIdField = addTextRow("Basket ID field", classRow, margin);
 
