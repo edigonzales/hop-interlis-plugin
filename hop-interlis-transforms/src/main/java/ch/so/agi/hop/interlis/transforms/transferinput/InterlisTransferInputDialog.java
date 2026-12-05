@@ -75,10 +75,11 @@ public class InterlisTransferInputDialog extends BaseTransformDialog {
 
     // File
     Composite fileRow = InterlisDialogUiSupport.createRow(shell, wTransformName, margin);
-    Button wbFile = new Button(fileRow, SWT.PUSH | SWT.CENTER);
-    wFileName = new TextVar(variables, fileRow, SWT.SINGLE | SWT.LEFT | SWT.BORDER);
-    InterlisDialogUiSupport.buildRowControlWithButton(
-        fileRow, "Data file", wFileName, wbFile, "Browse", props.getMiddlePct(), margin);
+    Composite fileEditor =
+        InterlisDialogUiSupport.createRowEditor(fileRow, "Data file", props.getMiddlePct(), margin);
+    wFileName = new TextVar(variables, fileEditor, SWT.SINGLE | SWT.LEFT | SWT.BORDER);
+    InterlisDialogUiSupport.fillRowEditor(wFileName);
+    Button wbFile = InterlisDialogUiSupport.addRowButton(fileEditor, "Browse");
 
     // Models
     Label wlModels = new Label(shell, SWT.RIGHT);

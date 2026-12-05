@@ -55,6 +55,31 @@ class InterlisObjectToRowDialogTest {
       assertThat(preview.getItemCount()).isZero();
       assertThat(meta.hasChanged()).isFalse();
 
+      var nameEditor = button(shell, "Options…").getParent();
+      var name = Arrays.stream(nameEditor.getChildren())
+          .filter(org.eclipse.swt.widgets.Text.class::isInstance).findFirst().orElseThrow();
+      var originalFont = name.getFont();
+      var fontData = originalFont.getFontData();
+      for (var data : fontData) data.setHeight(data.getHeight() + 12);
+      var largeFont = new org.eclipse.swt.graphics.Font(shell.getDisplay(), fontData);
+      try {
+        name.setFont(largeFont);
+        shell.layout(true, true);
+        var row = nameEditor.getParent();
+        var nameBounds = shell.getDisplay().map(nameEditor, row, name.getBounds());
+        var modelsBounds = shell.getDisplay().map(
+            shell, row, text(shell, "Models").getBounds());
+        assertThat(nameBounds.y).isNotNegative();
+        assertThat(nameBounds.y + nameBounds.height).isLessThanOrEqualTo(row.getSize().y);
+        assertThat(Math.abs(2 * nameBounds.y + nameBounds.height - row.getSize().y))
+            .isLessThanOrEqualTo(2);
+        assertThat(modelsBounds.y).isGreaterThanOrEqualTo(row.getSize().y);
+      } finally {
+        name.setFont(originalFont);
+        largeFont.dispose();
+        shell.layout(true, true);
+      }
+
       combo.select(combo.indexOf(CLASS_NAME));
       combo.notifyListeners(SWT.Selection, new Event());
       click(shell, "Reload");

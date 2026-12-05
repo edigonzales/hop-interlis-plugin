@@ -106,38 +106,18 @@ public class InterlisInputDialog extends BaseTransformDialog {
     int margin = PropsUi.getMargin();
 
     // Transform name
-    wlTransformName = new Label(shell, SWT.RIGHT);
+    Composite nameRow = InterlisDialogUiSupport.createHeaderRow(shell, margin);
+    wlTransformName = new Label(nameRow, SWT.RIGHT);
     wlTransformName.setText("Transform name");
     PropsUi.setLook(wlTransformName);
-    fdlTransformName = new FormData();
-    fdlTransformName.left = new FormAttachment(0, 0);
-    fdlTransformName.right = new FormAttachment(props.getMiddlePct(), -margin);
-    fdlTransformName.top = new FormAttachment(0, margin);
-    wlTransformName.setLayoutData(fdlTransformName);
-
-    wTransformName = new Text(shell, SWT.SINGLE | SWT.LEFT | SWT.BORDER);
+    Composite nameEditor =
+        InterlisDialogUiSupport.createRowEditor(
+            nameRow, wlTransformName, props.getMiddlePct(), margin, 3);
+    wTransformName = new Text(nameEditor, SWT.SINGLE | SWT.LEFT | SWT.BORDER);
     wTransformName.setText(transformName);
-    PropsUi.setLook(wTransformName);
-    fdTransformName = new FormData();
-    fdTransformName.left = new FormAttachment(props.getMiddlePct(), 0);
-    fdTransformName.right = new FormAttachment(100, 0);
-    fdTransformName.top = new FormAttachment(0, margin);
-    wTransformName.setLayoutData(fdTransformName);
-    Button advanced = new Button(shell, SWT.PUSH);
-    advanced.setText("Options…");
-    PropsUi.setLook(advanced);
-    FormData fdAdvanced = new FormData();
-    fdAdvanced.right = new FormAttachment(100, 0);
-    fdAdvanced.top = new FormAttachment(0, margin);
-    advanced.setLayoutData(fdAdvanced);
-    fdTransformName.right = new FormAttachment(advanced, -margin);
-    Button fieldSelection = new Button(shell, SWT.PUSH);
-    fieldSelection.setText("Fields…");
-    var fdFields = new FormData();
-    fdFields.right = new FormAttachment(advanced, -margin);
-    fdFields.top = new FormAttachment(0, margin);
-    fieldSelection.setLayoutData(fdFields);
-    fdTransformName.right = new FormAttachment(fieldSelection, -margin);
+    InterlisDialogUiSupport.fillRowEditor(wTransformName);
+    Button fieldSelection = InterlisDialogUiSupport.addRowButton(nameEditor, "Fields…");
+    Button advanced = InterlisDialogUiSupport.addRowButton(nameEditor, "Options…");
     fieldSelection.addListener(
         SWT.Selection,
         e -> {
@@ -192,11 +172,12 @@ public class InterlisInputDialog extends BaseTransformDialog {
         });
 
     // Transfer file
-    Composite fileRow = InterlisDialogUiSupport.createRow(shell, wTransformName, margin);
-    Button wbFile = new Button(fileRow, SWT.PUSH | SWT.CENTER);
-    wFileName = new TextVar(variables, fileRow, SWT.SINGLE | SWT.LEFT | SWT.BORDER);
-    InterlisDialogUiSupport.buildRowControlWithButton(
-        fileRow, "Data file", wFileName, wbFile, "Browse", props.getMiddlePct(), margin);
+    Composite fileRow = InterlisDialogUiSupport.createRow(shell, nameRow, margin);
+    Composite fileEditor =
+        InterlisDialogUiSupport.createRowEditor(fileRow, "Data file", props.getMiddlePct(), margin);
+    wFileName = new TextVar(variables, fileEditor, SWT.SINGLE | SWT.LEFT | SWT.BORDER);
+    InterlisDialogUiSupport.fillRowEditor(wFileName);
+    Button wbFile = InterlisDialogUiSupport.addRowButton(fileEditor, "Browse");
 
     // Models
     Label wlModels = new Label(shell, SWT.RIGHT);
@@ -231,10 +212,11 @@ public class InterlisInputDialog extends BaseTransformDialog {
         InterlisDialogUiSupport.createStatusArea(
             shell, wModelDirectories, props.getMiddlePct(), margin);
     Composite classRow = InterlisDialogUiSupport.createRow(shell, wStatus.control(), margin);
-    Button wReload = new Button(classRow, SWT.PUSH);
-    wClassName = new ComboVar(variables, classRow, SWT.SINGLE | SWT.LEFT | SWT.BORDER);
-    InterlisDialogUiSupport.buildRowControlWithButton(
-        classRow, "Class", wClassName, wReload, "Reload model", props.getMiddlePct(), margin);
+    Composite classEditor =
+        InterlisDialogUiSupport.createRowEditor(classRow, "Class", props.getMiddlePct(), margin);
+    wClassName = new ComboVar(variables, classEditor, SWT.SINGLE | SWT.LEFT | SWT.BORDER);
+    InterlisDialogUiSupport.fillRowEditor(wClassName);
+    Button wReload = InterlisDialogUiSupport.addRowButton(classEditor, "Reload model");
 
     // Options: reserved fields + default SRID
     Label wlTid = new Label(shell, SWT.RIGHT);

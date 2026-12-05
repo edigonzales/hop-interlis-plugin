@@ -10,6 +10,8 @@ import org.eclipse.swt.graphics.Point;
 import org.eclipse.swt.layout.FormAttachment;
 import org.eclipse.swt.layout.FormData;
 import org.eclipse.swt.layout.FormLayout;
+import org.eclipse.swt.layout.GridData;
+import org.eclipse.swt.layout.GridLayout;
 import org.eclipse.swt.widgets.Button;
 import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Control;
@@ -231,36 +233,53 @@ public final class InterlisDialogUiSupport {
     label.setLayoutData(fdLabel);
   }
 
-  /** Places a label, line edit/combo and action button in one shared row. */
-  public static void buildRowControlWithButton(
-      Composite row,
-      String labelText,
-      Control control,
-      Button actionButton,
-      String buttonText,
-      int middlePct,
-      int margin) {
-    Label label = createLabel(row, labelText);
+  public static Composite createHeaderRow(Composite parent, int topMargin) {
+    Composite row = createRow(parent, null, 0);
+    ((FormData) row.getLayoutData()).top = new FormAttachment(0, topMargin);
+    return row;
+  }
 
-    PropsUi.setLook(actionButton);
-    actionButton.setText(buttonText);
-    FormData fdAction = new FormData();
-    fdAction.right = new FormAttachment(100, 0);
-    fdAction.top = new FormAttachment(0, 0);
-    actionButton.setLayoutData(fdAction);
+  public static Composite createRowEditor(Composite row, String text, int middlePct, int margin) {
+    return createRowEditor(row, createLabel(row, text), middlePct, margin, 2);
+  }
 
-    PropsUi.setLook(control);
-    FormData fdControl = new FormData();
-    fdControl.left = new FormAttachment(middlePct, 0);
-    fdControl.right = new FormAttachment(actionButton, -margin);
-    fdControl.top = new FormAttachment(0, margin);
-    control.setLayoutData(fdControl);
+  /** Leaves the Hop label column in place and lets the grid size the whole row. */
+  public static Composite createRowEditor(
+      Composite row, Label label, int middlePct, int margin, int columns) {
+    Composite editor = new Composite(row, SWT.NONE);
+    PropsUi.setLook(editor);
+    GridLayout grid = new GridLayout(columns, false);
+    grid.marginWidth = 0;
+    grid.marginHeight = 0;
+    grid.horizontalSpacing = margin;
+    editor.setLayout(grid);
+
+    FormData fdEditor = new FormData();
+    fdEditor.left = new FormAttachment(middlePct, 0);
+    fdEditor.right = new FormAttachment(100, 0);
+    fdEditor.top = new FormAttachment(0, 0);
+    fdEditor.bottom = new FormAttachment(100, 0);
+    editor.setLayoutData(fdEditor);
 
     FormData fdLabel = new FormData();
     fdLabel.left = new FormAttachment(0, 0);
     fdLabel.right = new FormAttachment(middlePct, -margin);
-    fdLabel.top = new FormAttachment(control, 0, SWT.TOP);
+    fdLabel.top = new FormAttachment(editor, 0, SWT.CENTER);
     label.setLayoutData(fdLabel);
+    return editor;
+  }
+
+  public static void fillRowEditor(Control field) {
+    PropsUi.setLook(field);
+    field.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, true, true));
+  }
+
+  public static Button addRowButton(Composite editor, String text) {
+    Button button = new Button(editor, SWT.PUSH);
+    button.setText(text);
+    PropsUi.setLook(button);
+    button.setLayoutData(new GridData(SWT.BEGINNING, SWT.CENTER, false, false));
+    return button;
   }
 
   /** Creates the native SWT table used for read-only INTERLIS schema previews. */
